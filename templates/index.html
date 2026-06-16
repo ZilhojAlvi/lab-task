@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>🏠 Real Estate AI Estimator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: rgba(15,23,42,0.95);
+      backdrop-filter: blur(10px);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-brand { font-size: 1.2rem; font-weight: 700; color: #38bdf8; }
+    .nav-badge {
+      background: #1e3a5f;
+      color: #7dd3fc;
+      padding: 0.3rem 0.8rem;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 3.5rem 1rem 2rem;
+      background: linear-gradient(180deg, #0f172a 0%, #0c1a2e 100%);
+    }
+    .hero h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.6rem;
+    }
+    .hero p { color: #94a3b8; font-size: 1rem; }
+
+    /* ── TAGS ── */
+    .algo-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1rem 1rem 2.5rem;
+    }
+    .tag {
+      background: #1e293b;
+      color: #7dd3fc;
+      border: 1px solid #334155;
+      padding: 0.35rem 0.9rem;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .wrapper {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1rem 3rem;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 1.8rem;
+      margin-bottom: 1.2rem;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* ── FORM ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      border-radius: 10px;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+    .field select option { background: #1e293b; }
+
+    .btn {
+      width: 100%;
+      margin-top: 1.4rem;
+      padding: 0.85rem;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* ── ERROR ── */
+    .error-box {
+      background: #3b0f0f;
+      border: 1px solid #7f1d1d;
+      color: #fca5a5;
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.2rem;
+      font-size: 0.9rem;
+    }
+
+    /* ── RESULT SECTIONS ── */
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.2rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Price big */
+    .price-card {
+      background: linear-gradient(135deg, #0c2d4a, #1a1a5e);
+      border: 1px solid #1e4a7a;
+      text-align: center;
+    }
+    .price-amount {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #38bdf8;
+      margin: 0.4rem 0;
+    }
+    .price-sub { color: #94a3b8; font-size: 0.85rem; }
+
+    /* Zone pill */
+    .zone-pill {
+      display: inline-block;
+      padding: 0.35rem 1rem;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+      background: #1e3a5f;
+      color: #7dd3fc;
+    }
+
+    /* Risk bar */
+    .risk-track {
+      background: #0f172a;
+      border-radius: 99px;
+      height: 12px;
+      overflow: hidden;
+      margin: 0.8rem 0 0.5rem;
+    }
+    .risk-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e);
+      transition: width 0.8s ease;
+    }
+    .risk-label { font-size: 0.95rem; font-weight: 600; color: #e2e8f0; }
+
+    /* Negotiation */
+    .nego-strategy {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #a78bfa;
+      margin-bottom: 0.4rem;
+    }
+    .nego-tip { color: #94a3b8; font-size: 0.88rem; margin-bottom: 1rem; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th {
+      background: #0f172a;
+      color: #7dd3fc;
+      padding: 0.5rem 0.8rem;
+      text-align: left;
+      font-weight: 600;
+    }
+    td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #334155; color: #cbd5e1; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Best property */
+    .prop-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 0.3rem;
+    }
+    .prop-detail { color: #94a3b8; font-size: 0.88rem; }
+
+    /* Filtered list */
+    .prop-item {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 0.6rem;
+      border-left: 3px solid #38bdf8;
+    }
+    .prop-item-name { font-weight: 600; color: #e2e8f0; margin-bottom: 0.2rem; }
+    .prop-item-meta { font-size: 0.82rem; color: #64748b; }
+
+    /* Section divider */
+    .divider {
+      border: none;
+      border-top: 1px solid #1e293b;
+      margin: 0.5rem 0 1rem;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: #334155;
+      font-size: 0.82rem;
+      border-top: 1px solid #1e293b;
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 1.7rem; }
+      .price-amount { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">🏠 Real Estate AI</div>
+  <div class="nav-badge">Bangladesh Property Estimator</div>
+</nav>
+
+<div class="hero">
+  <h1>AI Property Price Estimator</h1>
+  <p>Enter property details to get instant price prediction &amp; full AI analysis</p>
+</div>
+
+<div class="algo-tags">
+  <span class="tag">🤖 Random Forest</span>
+  <span class="tag">⭐ A* Search</span>
+  <span class="tag">🗺️ Graph Coloring</span>
+  <span class="tag">♟️ N-Queen</span>
+  <span class="tag">🧬 Genetic Algorithm</span>
+  <span class="tag">♟ Alpha-Beta</span>
+  <span class="tag">📊 Bayesian Network</span>
+</div>
+
+<div class="wrapper">
+
+  <!-- ERROR -->
+  {% if error %}
+  <div class="error-box">❌ {{ error }}</div>
+  {% endif %}
+
+  <!-- FORM -->
+  <div class="card">
+    <h2>📋 Property Details</h2>
+    <form method="POST" action="/predict">
+      <div class="form-grid">
+        <div class="field">
+          <label>📍 Location</label>
+          <select name="location" required>
+            {% for loc in locations %}
+            <option value="{{ loc }}" {% if result and location == loc %}selected{% endif %}>{{ loc }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>📐 Size (sqft)</label>
+          <input type="number" name="size" min="300" max="10000" value="{{ size if result else 1200 }}" required/>
+        </div>
+        <div class="field">
+          <label>🛏 Rooms</label>
+          <input type="number" name="rooms" min="1" max="15" value="{{ rooms if result else 3 }}" required/>
+        </div>
+        <div class="field">
+          <label>📅 Age (years)</label>
+          <input type="number" name="age" min="0" max="50" value="{{ age if result else 5 }}" required/>
+        </div>
+        <div class="field">
+          <label>🏢 Floors</label>
+          <input type="number" name="floors" min="1" max="20" value="{{ floors if result else 2 }}" required/>
+        </div>
+        <div class="field">
+          <label>💰 Budget (BDT)</label>
+          <input type="number" name="budget" min="1000000" max="100000000" value="{{ budget|int if result else 10000000 }}" required/>
+        </div>
+      </div>
+      <button type="submit" class="btn">🔍 Analyze Property</button>
+    </form>
+  </div>
+
+  <!-- RESULTS -->
+  {% if result %}
+
+  <!-- Price + Zone -->
+  <div class="result-grid">
+    <div class="card price-card">
+      <h2>🤖 ML Price Prediction</h2>
+      <div class="price-amount">৳ {{ "{:,.0f}".format(price) }}</div>
+      <div class="price-sub">Random Forest Regression</div>
+      <div class="zone-pill">{{ zone_tier }}</div>
+    </div>
+
+    <!-- Risk -->
+    <div class="card">
+      <h2>📊 Investment Risk</h2>
+      <div class="risk-track">
+        <div class="risk-fill" style="width:{{ risk_pct }}%"></div>
+      </div>
+      <div class="risk-label">{{ risk_label }}</div>
+      <div style="color:#64748b; font-size:0.82rem; margin-top:0.4rem;">
+        Good Investment Probability: <strong style="color:#e2e8f0">{{ risk_pct }}%</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Negotiation -->
+  <div class="card">
+    <h2>♟ Negotiation Strategy (Alpha-Beta Pruning)</h2>
+    <div class="nego-strategy">{{ nego.strategy }}</div>
+    <div class="nego-tip">{{ nego.tip }}</div>
+    <table>
+      <tr><th>Listed Price</th><th>Optimal Offer</th><th>Expected Savings</th></tr>
+      <tr>
+        <td>৳ {{ "{:,.0f}".format(price) }}</td>
+        <td>৳ {{ "{:,.0f}".format(nego.optimal) }}</td>
+        <td style="color:#22c55e; font-weight:700;">{{ nego.savings_pct }}% off</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- A* Best Match + Filtered -->
+  <div class="result-grid">
+    <div class="card">
+      <h2>⭐ A* Best Match Property</h2>
+      {% if best_prop %}
+      <div class="prop-name">{{ best_prop.name }}</div>
+      <div class="prop-detail">📍 {{ best_prop.location }}</div>
+      <hr class="divider"/>
+      <table>
+        <tr><td>Price</td><td>৳ {{ "{:,.0f}".format(best_prop.price) }}</td></tr>
+        <tr><td>Size</td><td>{{ best_prop.size }} sqft</td></tr>
+        <tr><td>Rooms</td><td>{{ best_prop.rooms }}</td></tr>
+      </table>
+      {% else %}
+      <p style="color:#64748b">No match found.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>♟️ Filtered Properties (N-Queen)</h2>
+      {% if f_props %}
+        {% for p in f_props %}
+        <div class="prop-item">
+          <div class="prop-item-name">{{ p.name }}</div>
+          <div class="prop-item-meta">৳ {{ "{:,.0f}".format(p.price) }} &bull; {{ p.size }} sqft &bull; {{ p.rooms }} rooms &bull; {{ p.location }}</div>
+        </div>
+        {% endfor %}
+      {% else %}
+      <p style="color:#64748b">No properties matched your constraints.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% endif %}
+  <!-- end result -->
+
+</div>
+
+<footer>
+  Real Estate AI Estimator &mdash; Powered by ML + 6 AI Algorithms &mdash; Bangladesh 🇧🇩
+</footer>
+
+</body>
+</html>
